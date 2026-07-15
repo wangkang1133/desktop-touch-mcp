@@ -27,6 +27,7 @@ import { registerScrollTools } from "./tools/scroll.js";
 import { registerWaitUntilTool } from "./tools/wait-until.js";
 import { registerDesktopStateTools } from "./tools/desktop-state.js";
 import { registerTerminalTools } from "./tools/terminal.js";
+import { registerShellSessionTools } from "./tools/shell-session.js";
 import { registerEventTools } from "./tools/events.js";
 import { registerClipboardTools } from "./tools/clipboard.js";
 import { registerNotificationTools } from "./tools/notification.js";
@@ -145,10 +146,14 @@ function createMcpServer(): McpServer {
         "  guard_failed     — unsafe; read suggestedAction in response",
         "  identity_changed — window was replaced; re-discover with desktop_discover",
         "",
-        "## Terminal workflow",
-        "Preferred: terminal(action='run', input='cmd', until={mode:'pattern', pattern:'$ '}) — send + wait + read in one call.",
-        "Manual: terminal(action='send') → wait_until(terminal_output_contains, pattern='$ ') → terminal(action='read', sinceMarker).",
-        "Do not screenshot the terminal — terminal(action='read') is cheaper and structured.",
+        "## Command execution — choose the right channel",
+        "1. shell_session — RELIABLE background process channel (stdin/stdout/exit code). Prefer for installs, scripts, file ops, package managers.",
+        "   One-shot: shell_session({action:'exec', input:'whoami'}) — ok:true only when exitCode===0.",
+        "   Interactive: start → write → read → stop. Never depends on GUI focus / IME / clipboard / SoM logs.",
+        "2. terminal — drives a *visible* console window (UIA/WM_CHAR). Use only when the user must see that window.",
+        "   Preferred GUI-terminal path: terminal(action='run', input='cmd', until={mode:'pattern', pattern:'$ '}).",
+        "   Do not screenshot the terminal — terminal(action='read') is cheaper and structured.",
+        "If a background command 'did nothing', you almost certainly used terminal instead of shell_session.",
         "",
         "## Waiting for state changes",
         "Use wait_until instead of sleep+screenshot loops:",
@@ -221,6 +226,7 @@ function createMcpServer(): McpServer {
   registerWaitUntilTool(s);
   registerDesktopStateTools(s);
   registerTerminalTools(s);
+  registerShellSessionTools(s);
   registerEventTools(s);
   registerClipboardTools(s);
   registerNotificationTools(s);

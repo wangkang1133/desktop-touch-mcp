@@ -32,7 +32,7 @@ import { pipeline } from "node:stream/promises";
 
 // ── Version & release config ──────────────────────────────────────────────────
 
-const PACKAGE_VERSION = "1.11.2";
+const PACKAGE_VERSION = "1.11.3";
 const RELEASE_TAG = `v${PACKAGE_VERSION}`;
 const REPO_OWNER = "wangkang1133";
 const REPO_NAME = "desktop-touch-mcp";
@@ -40,7 +40,7 @@ const REPO_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/re
 const ASSET_NAME = "desktop-touch-mcp-windows.zip";
 const RELEASE_METADATA_FILE = ".desktop-touch-release.json";
 const RELEASE_MANIFEST = {
-  tagName: "v1.11.2",
+  tagName: "v1.11.3",
   assetName: ASSET_NAME,
   sha256: "PENDING",
 };
