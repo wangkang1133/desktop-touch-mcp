@@ -2,7 +2,7 @@
 
 [![MCP server](https://glama.ai/mcp/servers/Harusame64/desktop-touch-mcp/badges/card.svg)](https://glama.ai/mcp/servers/Harusame64/desktop-touch-mcp)
 
-> **Windows 10/11 专用 Computer-use MCP 服务器** — 截图、UI Automation、Chrome CDP、键鼠输入、终端，31 个工具，原生 Rust 引擎 + PowerShell 回退。
+> **Windows 10/11 专用 Computer-use MCP 服务器** — 截图、UI Automation、Chrome CDP、键鼠输入、终端 + **可靠后台 shell_session**，原生 Rust 引擎 + PowerShell 回退。
 
 ---
 
@@ -66,7 +66,7 @@ start.bat --http --port 23847 --key YOUR_KEY
 
 ---
 
-## 工具一览（31 个）
+## 工具一览（32+ 个）
 
 | 分类 | 工具 | 说明 |
 |------|------|------|
@@ -84,7 +84,8 @@ start.bat --http --port 23847 --key YOUR_KEY
 | **🌐 浏览器 CDP** | `browser_open` / `browser_navigate` | 幂等调试启动 + 导航 |
 | | `browser_click` / `browser_fill` | 跨重绘稳定的 DOM 交互 |
 | | `browser_eval` | JS 执行 / DOM 提取 / SPA 状态 |
-| **🛠️ 工作流** | `terminal` | 命令执行（run/send/read），支持 exit 完成模式 |
+| **🛠️ 工作流** | **`shell_session`** | **可靠后台命令通道（进程 stdin/stdout + exit code）** |
+| | `terminal` | 驱动*可见*控制台窗口（run/send/read） |
 | | `wait_until` | 窗口/焦点/文本/URL 状态轮询 |
 | | `window_dock` / `focus_window` | 窗口吸附/置顶/聚焦 |
 | | `workspace_launch` | 启动应用 + 自动检测新窗口 |
@@ -102,6 +103,27 @@ desktop_discover       → 查找可操作实体（返回 lease + windows[]）
 desktop_act(lease, …)  → 操作实体（返回 attention + post.perception）
 desktop_state          → 确认世界按预期变化
 ```
+
+### 命令执行：选对通道（重要）
+
+| 场景 | 用哪个 | 原因 |
+|------|--------|------|
+| 装软件、跑脚本、文件操作、包管理 | **`shell_session`** | 真实 OS 进程 + stdin/stdout + **exit code**；不依赖焦点/IME/剪贴板/SoM 日志 |
+| 用户必须看见某个控制台窗口 | `terminal` | 驱动可见窗口（UIA/WM_CHAR），适合交互演示 |
+
+```text
+# 一次性命令（推荐）
+shell_session({ action: "exec", input: "whoami" })
+# → ok:true 仅当 exitCode===0；非零退出返回 ok:false + stdout/stderr
+
+# 交互式多步
+shell_session({ action: "start", id: "ops", shell: "powershell" })
+shell_session({ action: "write", id: "ops", input: "Get-ChildItem", waitMs: 500 })
+shell_session({ action: "read",  id: "ops", clear: true })
+shell_session({ action: "stop",  id: "ops" })
+```
+
+**禁止假成功：** `write` 只有 stdin 被 OS 接受才 `ok:true`；`exec` 只有 `exitCode===0` 才 `ok:true`。
 
 ### 点击优先级
 
